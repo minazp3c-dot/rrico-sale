@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>RRICO Sale — CRM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">R</div>
+      <div class="brand-name">RRICO <span>SALE</span></div>
+      <p class="muted">CRM • SALES MANAGEMENT</p>
+      <h1>Bem-vindo de volta</h1>
+      <p class="muted">Acesse a demonstração do seu ambiente comercial.</p>
+      <label>Usuário</label>
+      <input id="loginUser" value="admin@rricosale.com.br" autocomplete="username">
+      <label>Senha</label>
+      <input id="loginPass" type="password" value="rrico123" autocomplete="current-password">
+      <button class="btn primary full" id="loginBtn">Entrar no RRICO Sale</button>
+      <p class="login-hint">Demonstração: admin@rricosale.com.br / rrico123</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><div class="brand-mark small">R</div><div><b>RRICO <span>SALE</span></b><small>CRM PLATFORM</small></div></div>
+      <div class="workspace"><span class="workspace-dot"></span><div><b id="workspaceName">RRICO GROUP</b><small>Ambiente de demonstração</small></div><span class="chevron">⌄</span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <button class="nav-item active" data-page="dashboard"><span>▦</span> Visão geral</button>
+        <button class="nav-item" data-page="leads"><span>◎</span> Leads <em id="leadNavCount">0</em></button>
+        <button class="nav-item" data-page="deals"><span>◇</span> Negociações</button>
+        <button class="nav-item" data-page="contacts"><span>♙</span> Clientes</button>
+        <button class="nav-item" data-page="activities"><span>◷</span> Atividades</button>
+        <div class="nav-label spaced">GESTÃO</div>
+        <button class="nav-item" data-page="reports"><span>▥</span> Relatórios</button>
+        <button class="nav-item" data-page="rricoai"><span>✳</span> RRICO AI <i>IA</i></button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Configurações</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><b>Precisa de ajuda?</b><p>Organize suas vendas com inteligência.</p><a href="#" id="helpLink">Central de ajuda ↗</a></div>
+        <div class="user-mini"><div class="avatar">R</div><div><b>Administrador</b><small>admin@rricosale.com.br</small></div><button id="logoutBtn" title="Sair">↪</button></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand">RRICO <span>SALE</span></div>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Visão geral</b></div>
+        <div class="top-actions"><span class="live-dot"></span><span class="top-status">Ambiente local</span><button class="icon-btn" id="quickAdd" title="Adicionar">＋</button><div class="avatar">R</div></div>
+      </header>
+      <section class="content">
+        <div id="pageContent"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Novo registro</h2><button class="icon-btn" data-close="1">×</button></div><div id="modalBody"></div></div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
