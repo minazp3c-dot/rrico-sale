@@ -9,7 +9,7 @@ Basta abrir `index.html` no navegador. Não requer instalação ou build.
 - Usuário: `admin@rricosale.com.br`
 - Senha: `rrico123`
 
-> Importante: o login é apenas demonstrativo. Os dados ficam no `localStorage` do navegador. Não use dados pessoais ou comerciais reais nesta versão. Não existe autenticação segura, banco de dados central, sincronização entre usuários ou isolamento multiempresa ainda.
+> **Sincronização online:** a interface já oferece login/conta Supabase e atualização em tempo real. Para ativá-la, ainda é necessário criar um projeto Supabase, executar `SUPABASE_SCHEMA_STARTER.sql` no SQL Editor e configurar a URL do projeto e a chave publishable. Até isso ser feito, o acesso demonstrativo continua local e não sincroniza entre computadores. A senha demonstrativa está no código e não deve ser usada para dados reais.
 
 ## Clientes e importação
 Na área **Clientes**, é possível cadastrar, editar e excluir registros. A importação aceita `.xlsx`, `.xls` e `.csv`. Inclua uma linha de cabeçalho com pelo menos uma coluna `Nome`, `Cliente` ou `Contato`; as colunas `Empresa`, `E-mail`, `Telefone` e `Tipo` são opcionais. Linhas sem nome, com e-mail inválido ou e-mail já cadastrado são ignoradas.
@@ -28,14 +28,13 @@ O workflow em `.github/workflows/pages.yml` publica o site no GitHub Pages quand
 
 Endereço esperado: https://minazp3c-dot.github.io/rrico-sale/
 
-## Próxima etapa de produção
-Para transformar o MVP em sistema multiempresa real:
-- Supabase Auth para login, recuperação de senha e convites.
-- PostgreSQL para dados compartilhados e sincronizados.
-- Row Level Security (RLS) em todas as tabelas por `organization_id`.
-- Funções de servidor para operações privilegiadas e chamadas de IA.
-- Segredos e chaves de API somente no backend; nunca no JavaScript público.
-- Integração com provedor de IA para RRICO AI.
-- Testes de segurança, backups e política de privacidade.
+## Ativar a sincronização entre computadores
+1. Crie um projeto Supabase e confirme a URL do projeto e a chave **publishable**.
+2. No projeto, execute todo o arquivo `SUPABASE_SCHEMA_STARTER.sql` no SQL Editor. Ele cria as tabelas, políticas RLS e publicação Realtime. Em **Authentication → URL Configuration**, configure como Site URL `https://minazp3c-dot.github.io/rrico-sale/` e permita esse mesmo endereço nos Redirect URLs para a confirmação de e-mail.
+3. No CRM publicado, configure a URL e a chave publishable em **Configurações → Espaço compartilhado**. Como essa configuração ainda não está embutida no site, repita em cada computador.
+4. Crie uma conta sincronizada e entre com a mesma conta em cada computador. O primeiro acesso cria um espaço privado para essa conta.
+5. Se esse navegador já tiver dados locais e o espaço estiver vazio, o CRM pedirá confirmação antes de importá-los.
 
-GitHub Pages hospeda apenas arquivos estáticos. Não é o backend do CRM. O login e os dados desta demonstração são públicos no código e ficam somente no navegador; não use informações reais.
+O site usa somente a chave publishable; a segurança depende das políticas RLS do banco. Nunca coloque uma chave `secret` ou `service_role` no JavaScript. GitHub Pages hospeda os arquivos estáticos; Supabase fornece autenticação, banco e eventos em tempo real. Veja [chaves do Supabase](https://supabase.com/docs/guides/getting-started/api-keys), [segurança dos dados](https://supabase.com/docs/guides/database/secure-data) e [Realtime](https://supabase.com/docs/guides/realtime/subscribing-to-database-changes).
+
+A versão demonstrativa local usa credenciais incluídas no código e não é apropriada para dados reais. Não use dados pessoais ou comerciais até o Supabase estar configurado e a conta sincronizada estar ativa.
