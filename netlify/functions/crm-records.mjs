@@ -4,6 +4,7 @@ import { getUser } from '@netlify/identity';
 const TYPES = new Set(['contacts', 'leads', 'deals', 'activities']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const VERSION_KEY = 'meta/version';
+const OWNER_EMAIL = 'minazp3c@gmail.com';
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -22,7 +23,8 @@ async function bumpVersion(store) {
 
 export default async (request) => {
   const user = await getUser();
-  if (!user || !user.roles?.includes('rrico-crm')) return json({ error: 'Acesso não autorizado.' }, 401);
+  const hasCrmAccess = user && (user.roles?.includes('rrico-crm') || String(user.email || '').toLowerCase() === OWNER_EMAIL);
+  if (!hasCrmAccess) return json({ error: 'Acesso não autorizado.' }, 401);
   const store = getStore({ name: 'rrico-sale-records', consistency: 'strong' });
 
   if (request.method === 'GET') {

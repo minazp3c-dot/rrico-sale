@@ -10,12 +10,14 @@ export default {
     if (!allowedEmails().includes(String(event.user.email || '').toLowerCase())) return event.deny();
   },
   userSignup(event) {
+    const email = String(event.user.email || '').toLowerCase();
+    const roles = email === OWNER_EMAIL ? ['rrico-crm', 'rrico-admin'] : ['rrico-crm'];
     return {
       user: {
         ...event.user,
         appMetadata: {
           ...event.user.appMetadata,
-          roles: ['rrico-crm']
+          roles
         }
       }
     };

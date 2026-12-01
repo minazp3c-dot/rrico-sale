@@ -1,6 +1,7 @@
 // Netlify Identity + Functions + Blobs adapter. Identity is verified server-side.
 const CLOUD_KINDS = ['contacts', 'leads', 'deals', 'activities'];
 const CLOUD_EMPTY_DATA = () => ({ contacts: [], leads: [], deals: [], activities: [] });
+const CRM_OWNER_EMAIL = 'minazp3c@gmail.com';
 let netlifyUser = null;
 let cloudBaseline = new Map();
 let cloudSyncQueue = Promise.resolve();
@@ -64,6 +65,52 @@ function localBackup() {
 function countRecords(dataset) {
   return CLOUD_KINDS.reduce((sum, kind) => sum + (dataset?.[kind]?.length || 0), 0);
 }
+
+function canManageCrmUsers() {
+  const email = String(netlifyUser?.email || '').toLowerCase();
+  return email === CRM_OWNER_EMAIL || netlifyUser?.roles?.includes('rrico-admin') === true;
+}
+
+async function crmUsersRequest(method = 'GET', payload = null) {
+  if (!canManageCrmUsers()) throw new Error('Somente o administrador pode gerenciar contas.');
+  const response = await fetch('/.netlify/functions/crm-users', {
+    method,
+    headers: payload ? { 'Content-Type': 'application/json' } : {},
+    body: payload ? JSON.stringify(payload) : undefined,
+    cache: 'no-store',
+    credentials: 'same-origin'
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
+  return result;
+}
+
+async function loadCrmUsers() {
+  const target = document.getElementById('crmUsersList');
+  if (!target || !canManageCrmUsers()) return;
+  target.innerHTML = '<p class="muted">Carregando usuários…</p>';
+  try {
+    const { users = [] } = await crmUsersRequest('GET');
+    target.innerHTML = `<table><thead><tr><th>NOME</th><th>E-MAIL</th><th>ACESSO</th></tr></thead><tbody>${users.map(user => {
+      const name = user.user_metadata?.full_name || user.userMetadata?.full_name || user.email || 'Usuário';
+      const roles = user.app_metadata?.roles || user.appMetadata?.roles || [];
+      const access = roles.includes('rrico-admin') ? 'Administrador' : 'CRM compartilhado';
+      return `<tr><td>${esc(name)}</td><td>${esc(user.email || '')}</td><td>${esc(access)}</td></tr>`;
+    }).join('') || '<tr><td colspan="3" class="empty">Nenhum usuário encontrado.</td></tr>'}</tbody></table>`;
+  } catch (error) {
+    target.innerHTML = `<p class="muted">${esc(error.message || 'Não foi possível carregar os usuários.')}</p>`;
+  }
+}
+
+async function createCrmUser(payload) {
+  return crmUsersRequest('POST', payload);
+}
+
+window.RRICOUserAdmin = {
+  canManageUsers: canManageCrmUsers,
+  loadUsers: loadCrmUsers,
+  createUser: createCrmUser
+};
 
 async function cloudRequest(method = 'GET', payload = null, version = null) {
   if (!netlifyUser) throw new Error('Entre na conta antes de sincronizar.');
