@@ -18,23 +18,14 @@
       <div class="brand-name">RRICO <span>SALE</span></div>
       <p class="muted">CRM • SALES MANAGEMENT</p>
       <h1>Bem-vindo de volta</h1>
-      <p class="muted">Entre com sua conta para acessar o espaço compartilhado do CRM.</p>
-      <label>Usuário</label>
-      <input id="loginUser" value="admin@rricosale.com.br" autocomplete="username">
+      <p class="muted">Use a mesma conta Netlify nos computadores que vão compartilhar o CRM.</p>
+      <label for="loginUser">E-mail</label>
+      <input id="loginUser" type="email" autocomplete="username">
       <label>Senha</label>
-      <input id="loginPass" type="password" value="rrico123" autocomplete="current-password">
+      <input id="loginPass" type="password" autocomplete="current-password">
       <button class="btn primary full" id="loginBtn">Entrar no RRICO Sale</button>
-      <div class="login-secondary"><button class="btn secondary full" id="createAccountBtn">Criar uma conta sincronizada</button></div>
-      <div id="organizationNameWrap" class="field hidden"><label for="organizationName">Nome do espaço</label><input id="organizationName" value="RRICO GROUP" autocomplete="organization"></div>
-      <p class="login-hint" id="loginHint">A demonstração local fica apenas neste computador. Configure o Supabase para sincronizar entre dispositivos.</p>
-      <details class="cloud-setup"><summary>Configurar projeto Supabase neste computador</summary>
-        <label for="supabaseUrl">URL do projeto</label>
-        <input id="supabaseUrl" type="url" placeholder="https://seu-projeto.supabase.co" autocomplete="url">
-        <label for="supabasePublishableKey">Chave publishable</label>
-        <input id="supabasePublishableKey" type="text" placeholder="sb_publishable_…" autocomplete="off" spellcheck="false">
-        <button class="btn secondary full" id="saveSupabaseConfigBtn">Salvar conexão Supabase</button>
-        <small>Use a chave publishable/anon do projeto. Nunca informe sb_secret ou service_role.</small>
-      </details>
+      <div class="login-secondary"><button class="btn secondary full" id="createAccountBtn">Criar conta Netlify</button></div>
+      <p class="login-hint" id="loginHint">Seus dados ficam no armazenamento do Netlify e são compartilhados entre computadores após entrar com a mesma conta.</p>
     </div>
   </div>
 
@@ -56,7 +47,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="help-card"><b>Precisa de ajuda?</b><p>Organize suas vendas com inteligência.</p><a href="#" id="helpLink">Central de ajuda ↗</a></div>
-        <div class="user-mini"><div class="avatar">R</div><div><b id="accountName">Administrador</b><small id="accountEmail">admin@rricosale.com.br</small></div><button id="logoutBtn" title="Sair">↪</button></div>
+        <div class="user-mini"><div class="avatar">R</div><div><b id="accountName">Conta</b><small id="accountEmail">Desconectado</small></div><button id="logoutBtn" title="Sair">↪</button></div>
       </div>
     </aside>
 
@@ -77,8 +68,8 @@
     <div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Novo registro</h2><button class="icon-btn" data-close="1">×</button></div><div id="modalBody"></div></div>
   </div>
   <div id="toast" class="toast"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+  <script src="identity-client.bundle.js"></script>
   <script src="cloud-sync.js"></script>
 </body>
 </html>
