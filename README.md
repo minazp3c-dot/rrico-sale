@@ -1,6 +1,6 @@
 # RRICO Sale — MVP
 
-CRM demonstrativo com interface responsiva, dashboard, clientes, leads, funil Kanban, atividades, relatórios e assistente analítico local.
+CRM demonstrativo responsivo com dashboard, cadastro e edição de clientes, importação de planilhas, leads, funil Kanban, atividades, relatórios e assistente analítico local.
 
 ## Executar localmente
 Basta abrir `index.html` no navegador. Não requer instalação ou build.
@@ -10,6 +10,20 @@ Basta abrir `index.html` no navegador. Não requer instalação ou build.
 - Senha: `rrico123`
 
 > Importante: o login é apenas demonstrativo. Os dados ficam no `localStorage` do navegador. Não use dados pessoais ou comerciais reais nesta versão. Não existe autenticação segura, banco de dados central, sincronização entre usuários ou isolamento multiempresa ainda.
+
+## Clientes e importação
+Na área **Clientes**, é possível cadastrar, editar e excluir registros. A importação aceita `.xlsx`, `.xls` e `.csv`. Inclua uma linha de cabeçalho com pelo menos uma coluna `Nome`, `Cliente` ou `Contato`; as colunas `Empresa`, `E-mail`, `Telefone` e `Tipo` são opcionais. Linhas sem nome, com e-mail inválido ou e-mail já cadastrado são ignoradas.
+
+## Envio pelo Gmail
+O envio usa o fluxo OAuth do Google Identity Services e a Gmail API com permissão `gmail.send`; cada usuário autoriza sua própria conta Google e o token não é salvo entre sessões. Para ativar:
+
+1. No Google Cloud Console, crie um projeto e habilite a Gmail API.
+2. Configure a tela de consentimento OAuth e cadastre os usuários de teste, se o app estiver em modo de teste.
+3. Crie um ID OAuth do tipo **Aplicativo da Web** e adicione `https://minazp3c-dot.github.io` como origem JavaScript autorizada.
+4. No CRM, abra **Configurações**, informe o OAuth Client ID e salve. O ID pode ficar no navegador; não coloque client secret, chave de serviço ou refresh token no site.
+5. Em **Clientes → Enviar e-mail**, escreva a mensagem e autorize o Gmail quando solicitado.
+
+O primeiro envio só funciona depois que o Gmail API e o OAuth Client ID estiverem configurados no Google Cloud. O cliente OAuth em modo de teste pode autorizar apenas os usuários cadastrados na tela de consentimento.
 
 ## Repositório e publicação
 Repositório: https://github.com/minazp3c-dot/rrico-sale
