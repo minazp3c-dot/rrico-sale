@@ -195,7 +195,11 @@ async function migrateLocalDataToCloud(localData) {
   data = dataToImport;
   localStorage.setItem(KEY, JSON.stringify(data));
   cloudBaseline = new Map();
-  await syncCloudDiff();
+  const synced = await syncCloudDiff();
+  if (!synced) {
+    toast('A importação não foi concluída. Seus dados continuam salvos neste computador; tente novamente depois de corrigir a conexão.');
+    return;
+  }
   toast(`${count} registro(s) enviados para o espaço compartilhado.`);
 }
 
@@ -330,9 +334,11 @@ async function syncCloudDiff() {
     cloudBaseline = new Map([...current].map(([key, value]) => [key, JSON.stringify(value)]));
     localStorage.setItem(KEY, JSON.stringify(data));
     updateCloudStatus('Sincronizado em tempo real');
+    return true;
   } catch (error) {
     updateCloudStatus('Falha na sincronização');
     toast(`Alteração local mantida; sincronização falhou: ${error.message || 'erro de conexão'}`);
+    return false;
   } finally {
     cloudSyncBusy = false;
     if (cloudRefreshRequested) {
