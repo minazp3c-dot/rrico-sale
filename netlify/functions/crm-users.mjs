@@ -25,6 +25,16 @@ function publicUser(user) {
   };
 }
 
+async function ensureCrmRole(user) {
+  const metadata = user.app_metadata || user.appMetadata || {};
+  const currentRoles = Array.isArray(metadata.roles) ? metadata.roles : [];
+  const isOwner = String(user.email || '').toLowerCase() === OWNER_EMAIL;
+  const requiredRoles = isOwner ? ['rrico-crm', 'rrico-admin'] : ['rrico-crm'];
+  const roles = [...new Set([...currentRoles, ...requiredRoles])];
+  if (roles.length === currentRoles.length && roles.every((role, index) => role === currentRoles[index])) return user;
+  return admin.updateUser(user.id, { app_metadata: { ...metadata, roles } });
+}
+
 export default async (request) => {
   const user = await getUser();
   if (!user) return json({ error: 'Entre no CRM para continuar.' }, 401);
@@ -33,7 +43,8 @@ export default async (request) => {
   if (request.method === 'GET') {
     try {
       const users = await admin.listUsers({ perPage: 100 });
-      return json({ users: users.map(publicUser) });
+      const repairedUsers = await Promise.all(users.map(ensureCrmRole));
+      return json({ users: repairedUsers.map(publicUser) });
     } catch {
       return json({ error: 'Não foi possível consultar os usuários.' }, 500);
     }
@@ -67,7 +78,8 @@ export default async (request) => {
           user_metadata: { full_name: name }
         }
       });
-      return json({ user: publicUser(created) }, 201);
+      const userWithRole = await ensureCrmRole(created);
+      return json({ user: publicUser(userWithRole) }, 201);
     } catch (error) {
       const detail = String(error?.message || '').toLowerCase();
       if (detail.includes('already') || detail.includes('exists')) {
