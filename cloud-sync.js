@@ -1,8 +1,8 @@
-// Netlify Identity + Functions + Blobs adapter. Identity is verified server-side.
+// Campos Cloud API adapter. Identity, shared records, and sessions are verified server-side.
 const CLOUD_KINDS = ['contacts', 'leads', 'deals', 'activities'];
 const CLOUD_EMPTY_DATA = () => ({ contacts: [], leads: [], deals: [], activities: [] });
 const CRM_OWNER_EMAIL = 'minazp3c@gmail.com';
-let netlifyUser = null;
+let crmUser = null;
 let cloudBaseline = new Map();
 let cloudSyncQueue = Promise.resolve();
 let cloudSyncBusy = false;
@@ -18,7 +18,7 @@ function updateCloudStatus(status) {
 function setCloudIdentity(user) {
   const account = document.getElementById('accountName');
   const accountEmail = document.getElementById('accountEmail');
-  if (account) account.textContent = user?.user_metadata?.full_name || user?.userMetadata?.full_name || user?.name || user?.email || 'Conta';
+  if (account) account.textContent = user?.name || user?.user_metadata?.full_name || user?.userMetadata?.full_name || user?.email || 'Conta';
   if (accountEmail) accountEmail.textContent = user?.email || '';
 }
 
@@ -67,13 +67,13 @@ function countRecords(dataset) {
 }
 
 function canManageCrmUsers() {
-  const email = String(netlifyUser?.email || '').toLowerCase();
-  return email === CRM_OWNER_EMAIL || netlifyUser?.roles?.includes('rrico-admin') === true;
+  const email = String(crmUser?.email || '').toLowerCase();
+  return email === CRM_OWNER_EMAIL || crmUser?.roles?.includes('rrico-admin') === true;
 }
 
 async function crmUsersRequest(method = 'GET', payload = null) {
   if (!canManageCrmUsers()) throw new Error('Somente o administrador pode gerenciar contas.');
-  const response = await fetch('/.netlify/functions/crm-users', {
+  const response = await fetch('/api/users', {
     method,
     headers: payload ? { 'Content-Type': 'application/json' } : {},
     body: payload ? JSON.stringify(payload) : undefined,
@@ -113,8 +113,8 @@ window.RRICOUserAdmin = {
 };
 
 async function cloudRequest(method = 'GET', payload = null, version = null) {
-  if (!netlifyUser) throw new Error('Entre na conta antes de sincronizar.');
-  const url = version === null ? '/.netlify/functions/crm-records' : `/.netlify/functions/crm-records?version=${encodeURIComponent(version)}`;
+  if (!crmUser) throw new Error('Entre na conta antes de sincronizar.');
+  const url = version === null ? '/api/records' : `/api/records?version=${encodeURIComponent(version)}`;
   const response = await fetch(url, {
     method,
     headers: {
@@ -138,7 +138,7 @@ function baselineFromRows(rows) {
 }
 
 async function startCloudSession(user) {
-  netlifyUser = user;
+  crmUser = user;
   setCloudIdentity(user);
   updateCloudStatus('Carregando dados compartilhados…');
   try {
@@ -147,13 +147,13 @@ async function startCloudSession(user) {
     const local = localBackup();
     const remoteRows = result.records || [];
     if (remoteRows.length) {
-      if (local && countRecords(local) && !localStorage.getItem(`${KEY}-netlify-backup`)) {
-        localStorage.setItem(`${KEY}-netlify-backup`, JSON.stringify(local));
+      if (local && countRecords(local) && !localStorage.getItem(`${KEY}-campos-backup`)) {
+        localStorage.setItem(`${KEY}-campos-backup`, JSON.stringify(local));
       }
       data = rowsToDataset(remoteRows);
       cloudBaseline = baselineFromRows(remoteRows);
     } else if (local && countRecords(local)) {
-      const approved = confirm(`O espaço Netlify está vazio. Encontrei ${countRecords(local)} registro(s) salvos neste navegador. Deseja copiá-los para a conta compartilhada?`);
+      const approved = confirm(`O espaço compartilhado está vazio. Encontrei ${countRecords(local)} registro(s) salvos neste navegador. Deseja copiá-los para a conta compartilhada?`);
       if (approved) {
         data = ensureCloudRecordIds(structuredClone(local));
         cloudBaseline = new Map();
@@ -174,7 +174,7 @@ async function startCloudSession(user) {
     updateCloudStatus('Sincronizado • atualização automática');
     startCloudPolling();
   } catch (error) {
-    netlifyUser = null;
+    crmUser = null;
     updateCloudStatus('Falha ao conectar');
     toast(error.message || 'Não foi possível abrir o espaço compartilhado.');
     window.CRMIdentity?.logout().catch(() => {});
@@ -182,7 +182,7 @@ async function startCloudSession(user) {
 }
 
 async function refreshCloudRecords() {
-  if (!netlifyUser || cloudSyncBusy) { cloudRefreshRequested = true; return; }
+  if (!crmUser || cloudSyncBusy) { cloudRefreshRequested = true; return; }
   try {
     const result = await cloudRequest('GET', null, cloudVersion);
     if (!result.changed) {
@@ -210,7 +210,7 @@ function startCloudPolling() {
 }
 
 async function syncCloudDiff() {
-  if (!netlifyUser) return false;
+  if (!crmUser) return false;
   cloudSyncBusy = true;
   updateCloudStatus('Sincronizando…');
   try {
@@ -248,7 +248,7 @@ async function syncCloudDiff() {
 }
 
 function queueCloudSync() {
-  if (!netlifyUser) return;
+  if (!crmUser) return;
   ensureCloudRecordIds(data);
   localStorage.setItem(KEY, JSON.stringify(data));
   cloudSyncQueue = cloudSyncQueue.then(syncCloudDiff, syncCloudDiff);
@@ -258,43 +258,31 @@ async function logoutCrm() {
   clearInterval(cloudPollTimer);
   cloudPollTimer = null;
   cloudBaseline = new Map();
-  netlifyUser = null;
+  crmUser = null;
   await window.CRMIdentity?.logout();
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
   updateCloudStatus('Desconectado');
 }
 
-function netlifyLogin() {
+function crmLogin() {
   const email = document.getElementById('loginUser').value.trim();
   const password = document.getElementById('loginPass').value;
-  if (!window.CRMIdentity) { toast('O login Netlify ainda não está habilitado neste site.'); return; }
+  if (!window.CRMIdentity) { toast('O login do CRM ainda não está disponível.'); return; }
   if (!email || !password) { toast('Informe o e-mail e a senha.'); return; }
   window.CRMIdentity.login(email, password).catch(error => toast(error.message || 'Não foi possível entrar.'));
 }
 
-function netlifySignup() {
-  const email = document.getElementById('loginUser').value.trim();
-  const password = document.getElementById('loginPass').value;
-  if (!window.CRMIdentity) { toast('O login Netlify ainda não está habilitado neste site.'); return; }
-  if (!email || password.length < 8) { toast('Informe o e-mail e uma senha com pelo menos 8 caracteres.'); return; }
-  window.CRMIdentity.signup(email, password, { full_name: email.split('@')[0] })
-    .then(() => toast('Conta criada. Confirme o e-mail para entrar.'))
-    .catch(error => toast(error.message || 'Não foi possível criar a conta.'));
-}
-
-document.getElementById('loginBtn').addEventListener('click', netlifyLogin);
-document.getElementById('createAccountBtn').addEventListener('click', netlifySignup);
+document.getElementById('loginBtn').addEventListener('click', crmLogin);
 document.getElementById('loginPass').addEventListener('keydown', event => {
-  if (event.key === 'Enter') { event.preventDefault(); netlifyLogin(); }
+  if (event.key === 'Enter') { event.preventDefault(); crmLogin(); }
 });
-async function initializeNetlifyIdentity() {
-  if (!window.CRMIdentity) { updateCloudStatus('Login Netlify indisponível'); return; }
+async function initializeCrmIdentity() {
+  if (!window.CRMIdentity) { updateCloudStatus('Login indisponível'); return; }
   try {
-    await window.CRMIdentity.handleAuthCallback();
     window.CRMIdentity.onAuthChange(user => {
       if (user) startCloudSession(user);
-      else if (netlifyUser) logoutCrm();
+      else if (crmUser) logoutCrm();
       else updateCloudStatus('Entre para sincronizar');
     });
     const user = await window.CRMIdentity.getUser();
@@ -302,7 +290,7 @@ async function initializeNetlifyIdentity() {
     else updateCloudStatus('Entre para sincronizar');
   } catch (error) {
     updateCloudStatus('Falha no login');
-    toast(error.message || 'Não foi possível iniciar o login Netlify.');
+    toast(error.message || 'Não foi possível iniciar o login do CRM.');
   }
 }
-initializeNetlifyIdentity();
+initializeCrmIdentity();
