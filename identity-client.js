@@ -15,7 +15,11 @@ async function crmAuthRequest(path, method = 'GET', payload = null) {
     credentials: 'same-origin'
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || `Erro HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(result.error || `Erro HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
   return result;
 }
 
@@ -25,7 +29,7 @@ async function getUser() {
     crmCurrentUser = user;
     return user;
   } catch (error) {
-    if (/HTTP 401/.test(error.message)) return null;
+    if (error.status === 401) return null;
     throw error;
   }
 }
