@@ -1,24 +1,38 @@
-# RRICO Sale — CRM
+# RRICO Sale CRM
 
-CRM responsivo com dashboard, clientes, importação de planilhas, leads, funil Kanban, atividades, relatórios e envio de e-mail pelo Gmail.
+CRM web responsivo com clientes, importação Excel, leads, funil Kanban, atividades, relatórios, contas de usuários e envio de e-mail pelo Gmail.
 
-## Publicação e sincronização
-O site e as funções são publicados pela Netlify a partir da branch `main`. O login usa Netlify Identity; as funções validam a conta e armazenam os registros em Netlify Blobs com consistência forte. Os computadores conectados consultam novas alterações a cada dois segundos.
+## Aplicação
 
-Por padrão, o acesso é permitido somente ao e-mail `minazp3c@gmail.com`. Para liberar outra conta, configure `RRICO_ALLOWED_EMAILS` nas variáveis de ambiente do projeto Netlify com os endereços separados por vírgula. Usuários autorizados recebem o papel `rrico-crm`; a API rejeita contas sem esse papel.
+- `npm run build` monta a pasta `dist`.
+- `npm start` inicia o servidor Node.js na porta informada por `PORT` (padrão `3000`).
+- O servidor Express entrega a interface e a API no mesmo domínio.
+- O PostgreSQL guarda contas, sessões e registros compartilhados do CRM.
+- A sincronização entre computadores consulta a API a cada dois segundos.
 
-Na primeira publicação, habilite **Identity** nas configurações do projeto Netlify. Crie uma conta com o e-mail autorizado e use a mesma conta nos computadores que devem compartilhar o CRM.
+## Variáveis de ambiente
 
-## Migrar dados do endereço antigo
-No CRM do GitHub Pages, abra **Configurações → Dados → Baixar backup JSON**. No novo endereço Netlify, entre na conta e use **Importar backup JSON**. A importação pede confirmação e substitui os dados atuais do espaço. Os dados locais do domínio GitHub não passam automaticamente para o domínio Netlify.
+Configure-as no painel Campos Cloud; não salve valores secretos no repositório:
 
-## Clientes e planilhas
-Na área **Clientes**, é possível cadastrar, editar e excluir registros. A importação aceita `.xlsx`, `.xls` e `.csv`. Inclua uma linha de cabeçalho com pelo menos uma coluna `Nome`, `Cliente` ou `Contato`; `Empresa`, `E-mail`, `Telefone` e `Tipo` são opcionais. Linhas sem nome, com e-mail inválido ou já cadastrado são ignoradas.
+- `DATABASE_URL`: conexão PostgreSQL fornecida pela Campos Cloud.
+- `SESSION_SECRET`: segredo longo e aleatório para assinar as sessões.
+- `CRM_INITIAL_ADMIN_PASSWORD`: senha inicial com pelo menos 12 caracteres, usada somente na criação do primeiro administrador.
+- `CRM_OWNER_EMAIL`: opcional; padrão `minazp3c@gmail.com`.
+- `NODE_ENV`: `production`.
+- `PORT`: porta atribuída pela Campos Cloud (o app também aceita a variável automaticamente).
+
+O primeiro início cria o administrador. As contas externas são criadas em **Configurações → Contas de usuários externos**. O administrador deve definir uma senha nova para cada conta, pois senhas do Netlify não são exportáveis para este sistema.
+
+## Migração de dados
+
+No CRM antigo, baixe um arquivo em **Configurações → Dados → Baixar backup JSON**. Depois que o novo administrador entrar, use **Importar backup JSON** para gravar os registros no PostgreSQL compartilhado. A importação substitui os registros atuais do espaço, então faça o backup e confira o arquivo antes de importá-lo.
+
+O arquivo contém dados de clientes e deve ser transferido apenas para o projeto Campos Cloud da RRICO Sale. Não faça commit desse arquivo no GitHub.
 
 ## Gmail
-O cliente OAuth atual está autorizado para `https://minazp3c-dot.github.io`. O novo endereço Netlify precisa ser adicionado aos endereços JavaScript autorizados do cliente OAuth no Google Cloud para que o envio pelo Gmail funcione nele. O consentimento Google permanece em modo de teste, então somente testadores cadastrados podem autorizar. Nunca coloque client secret ou refresh token no site.
+
+O envio usa o OAuth Client ID público existente. Depois que o subdomínio Campos Cloud for definido, adicione a nova origem HTTPS aos endereços JavaScript autorizados do cliente OAuth no Google Cloud. O consentimento permanece em modo de teste; somente testadores cadastrados podem autorizar. Nunca publique client secret, chave de serviço ou refresh token.
 
 ## Repositório
-Código: https://github.com/minazp3c-dot/rrico-sale
 
-Netlify usa este repositório como fonte e hospeda o site, as funções e o armazenamento de dados. O repositório é público e contém somente o código; não salve registros de clientes ou tokens nele.
+https://github.com/minazp3c-dot/rrico-sale
