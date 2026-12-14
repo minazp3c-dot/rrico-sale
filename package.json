@@ -1,13 +1,17 @@
 {
-  "name": "rrico-sale-netlify",
+  "name": "rrico-sale-crm",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "start": "node server.js"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.12",
-    "@netlify/identity": "^2.0.1",
-    "esbuild": "^0.25.11"
+    "bcryptjs": "^3.0.2",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "^1.18.2",
+    "pg": "^8.16.3"
   }
 }
